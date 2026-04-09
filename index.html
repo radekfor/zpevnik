@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<!-- zpevnik v3 2026-04-09 -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Zpěvník">
+<meta name="theme-color" content="#0a0a0a">
+<title>Zpěvník</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#e0dfd8;font-family:'IBM Plex Sans','Helvetica Neue',sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
+#cv{padding:18px 8px 90px;min-height:100vh}
+#sh{display:flex;align-items:baseline;gap:18px;margin-bottom:16px;border-bottom:1px solid #252525;padding-bottom:14px}
+#snum{font-size:72px;font-weight:700;font-family:monospace;color:#2a2a2a;line-height:1;flex-shrink:0}
+#stit{font-size:34px;font-weight:600;color:#ffffff;line-height:1}
+#sart{font-size:16px;color:#aaa;margin-top:5px;letter-spacing:.07em;text-transform:uppercase}
+#sbdy{display:grid;grid-template-columns:1fr 270px;gap:20px}
+.secb{margin-bottom:14px}
+.slb{font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#555;border-left:2px solid #2a2a2a;padding-left:8px;margin-bottom:4px}
+.ll{font-size:22px;line-height:1.15;color:#ffffff}
+.sdiv{height:1px;background:#1a1a1a;margin:0 0 14px}
+.cc{background:#111;border:1px solid #222;border-radius:7px;padding:10px 14px;margin-bottom:10px}
+.cl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#666;margin-bottom:5px;font-family:monospace}
+.cr{font-family:monospace;font-size:17px;font-weight:700;color:#c8b87a;line-height:1.7}
+#fabs{position:fixed;bottom:18px;right:8px;display:flex;flex-direction:column;gap:10px;z-index:10}
+.fab{width:56px;height:56px;border-radius:50%;border:1px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#161616}
+.fab:hover{border-color:#c8b87a}
+.fab.fab-data{background:#0f0f0f}
+.panel{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;padding:18px}
+.panel.open{display:block}
+#modal{background:rgba(0,0,0,0.94)}
+#medit{background:#0d0d0d;overflow-y:auto}
+#mdata{background:#0d0d0d;overflow-y:auto}
+#mhead,#ehead,#dhead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+#msw{flex:1;display:flex;align-items:center;background:#161616;border:1px solid #333;border-radius:10px;padding:0 16px;gap:10px}
+#msi{background:none;border:none;outline:none;color:#ffffff;font-size:24px;padding:14px 0;width:100%;font-family:inherit}
+#msi::placeholder{color:#555}
+.pclose{background:none;border:1px solid #333;color:#888;cursor:pointer;font-size:14px;font-family:inherit;padding:10px 16px;border-radius:7px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.pclose:hover{color:#c8b87a;border-color:#c8b87a}
+#mrc{font-size:14px;color:#666;font-family:monospace;margin-bottom:10px}
+#mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px}
+.mi{display:flex;gap:10px;padding:11px 14px;cursor:pointer;border-radius:5px;align-items:baseline}
+.mi:hover{background:#161616}
+.mn2{font-family:monospace;font-size:14px;color:#666;min-width:32px}
+.mt{font-size:18px;color:#ffffff}
+.ma{font-size:14px;color:#999;margin-top:2px}
+#etit,#dtit{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#888;flex:1}
+.erow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ef{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.ef label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#777}
+.ef input{background:#111;border:1px solid #2a2a2a;border-radius:6px;color:#ffffff;font-family:monospace;font-size:15px;padding:9px 11px;outline:none}
+.ef input:focus{border-color:#c8b87a}
+.esec{background:#111;border:1px solid #222;border-radius:7px;padding:11px 13px;margin-bottom:9px}
+.esec-head{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.esec-head input{background:#0d0d0d;border:1px solid #2a2a2a;border-radius:5px;color:#c8b87a;font-family:monospace;font-size:14px;padding:5px 9px;outline:none;flex:1}
+.esec-head input:focus{border-color:#c8b87a}
+.edel{background:none;border:none;color:#555;cursor:pointer;font-size:22px;line-height:1;padding:0 5px}
+.edel:hover{color:#c8b87a}
+.esec-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.esec-cols label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#666;display:block;margin-bottom:4px}
+.esec-cols textarea{background:#0d0d0d;border:1px solid #222;border-radius:5px;color:#e0dfd8;font-family:monospace;font-size:14px;padding:7px 9px;outline:none;resize:vertical;width:100%}
+.esec-cols textarea:focus{border-color:#c8b87a}
+#eaddsec{background:none;border:1px solid #333;color:#888;cursor:pointer;font-size:13px;font-family:inherit;padding:9px 16px;border-radius:6px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+#eaddsec:hover{color:#c8b87a;border-color:#c8b87a}
+.btn-gold{background:#c8b87a;border:none;color:#0a0a0a;cursor:pointer;font-size:15px;font-family:inherit;font-weight:700;padding:11px 26px;border-radius:6px}
+.btn-gold:hover{background:#a8963a}
+.btn-ghost{background:none;border:1px solid #333;color:#888;cursor:pointer;font-size:14px;font-family:inherit;padding:11px 18px;border-radius:6px;margin-left:8px}
+.btn-ghost:hover{color:#c8b87a;border-color:#c8b87a}
+.btn-danger{background:none;border:1px solid #333;color:#888;cursor:pointer;font-size:14px;font-family:inherit;padding:11px 18px;border-radius:6px;margin-left:8px}
+.btn-danger:hover{color:#e24b4a;border-color:#e24b4a}
+.dsec{margin-bottom:24px}
+.dsec h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#777;margin-bottom:12px;border-bottom:1px solid #222;padding-bottom:8px}
+.dbtns{display:flex;flex-wrap:wrap;gap:10px}
+.dbtn{background:#111;border:1px solid #2a2a2a;color:#e0dfd8;cursor:pointer;font-size:15px;font-family:inherit;padding:12px 20px;border-radius:7px;display:flex;align-items:center;gap:10px}
+.dbtn:hover{border-color:#c8b87a;color:#c8b87a}
+.dbtn svg{flex-shrink:0}
+.dinfo{font-size:13px;color:#666;margin-top:9px;font-family:monospace}
+#backup-list{margin-top:12px}
+.bk-item{display:flex;align-items:center;gap:12px;padding:9px 13px;background:#111;border:1px solid #222;border-radius:6px;margin-bottom:6px}
+.bk-date{font-family:monospace;font-size:14px;color:#aaa;flex:1}
+.bk-count{font-family:monospace;font-size:13px;color:#666}
+.bk-btn{background:none;border:1px solid #333;color:#888;cursor:pointer;font-size:13px;font-family:inherit;padding:5px 12px;border-radius:5px}
+.bk-btn:hover{color:#c8b87a;border-color:#c8b87a}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #333;color:#c8b87a;font-size:16px;padding:12px 24px;border-radius:7px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+#file-import{display:none}
+</style>
+</head><body>
+
+<div id="cv">
+  <div id="sh"><div id="snum"></div><div><div id="stit"></div><div id="sart"></div></div></div>
+  <div id="sbdy"><div id="sly"></div><div id="sch"></div></div>
+</div>
+
+<div id="fabs">
+  <div class="fab fab-data" onclick="openData()" title="Data / zálohy">
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="5" rx="7" ry="3" stroke="#c8b87a" stroke-width="1.5"/><path d="M3 5v5c0 1.66 3.13 3 7 3s7-1.34 7-3V5" stroke="#c8b87a" stroke-width="1.5"/><path d="M3 10v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5" stroke="#c8b87a" stroke-width="1.5"/></svg>
+  </div>
+  <div class="fab" onclick="openEdit()" title="Upravit / přidat">
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M14 2.5l3.5 3.5-10 10L4 17l1-3.5 9-11z" stroke="#c8b87a" stroke-width="1.6" stroke-linejoin="round"/><line x1="12" y1="4.5" x2="15.5" y2="8" stroke="#c8b87a" stroke-width="1.6"/></svg>
+  </div>
+  <div class="fab" onclick="openSearch()" title="Hledat">
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="#c8b87a" stroke-width="1.8"/><line x1="12.5" y1="12.5" x2="17" y2="17" stroke="#c8b87a" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </div>
+</div>
+
+<div id="modal" class="panel">
+  <div id="mhead">
+    <div id="msw"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="#555" stroke-width="1.8"/><line x1="12.5" y1="12.5" x2="17" y2="17" stroke="#555" stroke-width="1.8" stroke-linecap="round"/></svg><input id="msi" type="text" placeholder="Název písně nebo skupina…" autocomplete="off"></div>
+    <button class="pclose" onclick="closeSearch()">✕ Zavřít</button>
+  </div>
+  <div id="mrc"></div><div id="mlist"></div>
+</div>
+
+<div id="medit" class="panel">
+  <div id="ehead"><span id="etit">Nová píseň</span><button class="pclose" onclick="closeEdit()">✕ Zavřít</button></div>
+  <div class="erow">
+    <div class="ef"><label>Číslo</label><input id="enum" type="number" placeholder="1"></div>
+    <div class="ef"><label>Název</label><input id="ename" type="text" placeholder="Šťastnej chlap"></div>
+  </div>
+  <div class="ef"><label>Interpret / skupina</label><input id="eartist" type="text" placeholder="Lucie"></div>
+  <div id="esecs"></div>
+  <button id="eaddsec" onclick="addSec()">+ Přidat sekci</button>
+  <div><button class="btn-gold" onclick="saveSong()">Uložit píseň</button><button class="btn-danger" onclick="deleteSong()">Smazat</button></div>
+</div>
+
+<div id="mdata" class="panel">
+  <div id="dhead"><span id="dtit">Data &amp; zálohy</span><button class="pclose" onclick="closeData()">✕ Zavřít</button></div>
+
+  <div class="dsec">
+    <h3>Export</h3>
+    <div class="dbtns">
+      <button class="dbtn" onclick="exportJSON()">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/><path d="M3 15h14" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Stáhnout zpevnik.json
+      </button>
+      <button class="dbtn" onclick="exportTXT()">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/><path d="M3 15h14" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Stáhnout zpevnik.txt
+      </button>
+    </div>
+    <div class="dinfo" id="export-info"></div>
+  </div>
+
+  <div class="dsec">
+    <h3>Import</h3>
+    <div class="dbtns">
+      <button class="dbtn" onclick="document.getElementById('file-import').click()">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 14V4M6 8l4-4 4 4" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/><path d="M3 15h14" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Načíst ze souboru (.json)
+      </button>
+    </div>
+    <div class="dinfo">Importovaná data se sloučí s aktuálními (duplicitní čísla budou přepsána).</div>
+    <input type="file" id="file-import" accept=".json" onchange="importJSON(this)">
+  </div>
+
+  <div class="dsec">
+    <h3>Zálohy (uložené v prohlížeči)</h3>
+    <div class="dbtns">
+      <button class="dbtn" onclick="createBackup()">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="#c8b87a" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="10" cy="16" rx="7" ry="2" stroke="#c8b87a" stroke-width="1.3"/></svg>
+        Vytvořit zálohu teď
+      </button>
+    </div>
+    <div id="backup-list"></div>
+  </div>
+
+  <div class="dsec">
+    <h3>Obnovit tovární data</h3>
+    <div class="dbtns">
+      <button class="dbtn" onclick="resetToDefault()" style="border-color:#2a2020;color:#555">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 1 1 1.5 4" stroke="#555" stroke-width="1.6" stroke-linecap="round"/><path d="M4 14V10H8" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Resetovat na výchozí
+      </button>
+    </div>
+    <div class="dinfo">Smaže všechny změny a obnoví původní ukázkové písně.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY='zpevnik_v1';
+const BACKUP_KEY='zpevnik_backups';
+
+const DEFAULT_SONGS=[
+  {n:1,t:"Šťastnej chlap",a:"Lucie",sec:[
+    {l:"Sloka 1",ly:["Holky za padesát, budete tu stát","Dámy na inzerát, já vám nechci dát","Povídá si se mnou až moc netečně","Z toho chce se mi smát"]},
+    {l:"Refrén",ly:["A stojí tu šťastnej chlap - jedem!"]},
+    {l:"Sloka 2",ly:["Holky za padesát, všechny je mám rád","Trochu si vydělat, potom dobře vdát","Procházím se tady asi zbytečně","Z toho chce se mi smát"]},
+    {l:"Sloka 3",ly:["Holky můžou tu stát - nastydlý mindy","Jednu asi mám rád, pomůžu jí z bryndy","Doufám, že to nebude tak zbytečný","Spolu budem se smát"]},
+    {l:"Sloka 4",ly:["Její šéf už mě zná - jde po mý kůži","Nůž mi pod žebro dá a dech zůží","Netvářím se možná nejvíc statečně","Z toho chce se mi smát","A stojí tu šťastnej chlap - jedem!","Mám ji asi rád, a nemám padesát…"]}
+  ],ch:[
+    {l:"Intro",r:["[[:G D :]] 4x"]},
+    {l:"Sloka",r:["G Em Hm D","G Em Hm D","Am    Em C","G Em Hm D"]}
+  ]},
+  {n:2,t:"To se nevrátí",a:"Bruce Springsteen",sec:[
+    {l:"Sloka 1",ly:["Proč chladná jsou teď slova Tvá","To já už dávno vím","Proč chladný je dům když má zrána","Mráz na zdech svých","","Proč jsem teď sám a prázdný je dům","Když dřív jsme byli v něm dva","A bylo nám fajn když hřála nás","Tvá něžná dlaň"]},
+    {l:"Refrén",ly:["To se nevrátí, to se nám už nevrátí","To se nevrátí to se nám už nevrátí"]},
+    {l:"Sloka 2",ly:["Vzpomínám, když říkával jsem ti dřív","Má lásko","A po vláskách tě hladil rád","Když jsem znaven usínal","","V náručí tvé mě ukolébal","Ten dobrý truvér sen","Co báseň chtěl psát, bělostný arch","Ten však zůstal nepopsán"]},
+    {l:"Sloka 3",ly:["A teď tu stojím s kytkou růží a marně sním","Déšť omývá tvé jméno z tý desky náhrobní","Tvůj auťák byl rychlej až moc a tak jsem teď sám","A slzy jak hrách mi tě nevrátí, já přesto je nestírám"]},
+    {l:"Sloka 4",ly:["Proč chladná jsou teď slova tvá","To já už dávno vím","Jako ten dům, když má zrána","Mráz na zdech svých","","Svět jde dál jak prázdnej dům","A víme jen mi dva","Že bylo moc fajn, když hřála nás","Tvá teplá dlaň"]}
+  ],ch:[
+    {l:"Sloka",r:["A","D  A  E"]},
+    {l:"Refrén",r:["F#  A","F#  A","D   A","D   A"]}
+  ]},
+  {n:101,t:"Nechci spát",a:"Pipes & Pints",sec:[{l:"Sloka",ly:["Ukázková píseň číslo 101"]}],ch:[{l:"Sloka",r:["G D Em C"]}]},
+  {n:102,t:"Víno a pivo",a:"Alkehol",sec:[{l:"Sloka",ly:["Ukázková píseň číslo 102"]}],ch:[{l:"Ref",r:["A E F#mi D"]}]},
+  {n:103,t:"Holka modrooká",a:"Karel Hašler",sec:[{l:"Sloka",ly:["Holka modrooká, nesedávej u potoka","Holka modrooká, nesedávej tam"]}],ch:[{l:"Sloka",r:["C G7 C F","C G7 C"]}]},
+  {n:113,t:"Zrzavá",a:"Waldagang",sec:[
+    {l:"Sloka",ly:["Jsou ženský, který mlčej a ženský, který lžou","Jsou ženský, který křičí a furt si melou svou","A pořád řvou, řvou, řvou, řvou je to zlý","Jsou ženský, který brečí a ženský, který dřou","Jsou ženský, co vyčítaj nebo vyhrožujou","A pořád řvou, řvou, řvou, řvou, řvou je to zlý"]},
+    {l:"Refrén",ly:["Chce to holku zrzavou, s pihatou ozdobou","Ta se nebojí hejbnout p*delí, Zrzavá – to je kus","Vyrazí z tebe dech, zepředu, ze zadu, na boku, na zádech"]},
+    {l:"Bridge",ly:["Jsou taky ženský hodný a ženský hrozně zlý","Je ženská, která nechce s žádným chlapem spát","Tohle nikdy se zrzavou neeeeeeee"]}
+  ],ch:[{l:"Sloka",r:["D/E  D/E  |  C/D  C/D"]},{l:"Refrén",r:["E  H  D  A"]},{l:"Bridge",r:["D E  D E  G G"]}]},
+  {n:116,t:"Blízko nás",a:"Kern",sec:[
+    {l:"Sloka",ly:["Dlouhá noc je před tebou a fantastický rej","není čas na snění tahle noc promění tě stokrát","jak skalpel řízne halogen do obnažených stěn","ozvěnou plný sál se teď rozkýval a sténá","To černý hradby nad tebou teď zní","Pouhá noc je před tebou a sladká jako krém","barevný mlhy jsou nebe nad hlavou a parfém","jak slábne můj hlas únavou nad hladinou vašich těl."]},
+    {l:"Refrén",ly:["Blízko nás místo máš jít domů teď s tím se nepočítá","Blízko nás místo máš jít domů teď s tím se nepočítá"]},
+    {l:"Solo",ly:["— instrumentální —"]}
+  ],ch:[{l:"Intro",r:["H H H G  |  H H A G DF#"]},{l:"Sloka",r:["Hmi Hmi","A Hmi DF#","D EEE  Hmi","H AAA  DE"]},{l:"Refrén",r:["Hmi A D Hmi","Hmi D  A EE"]},{l:"Solo",r:["Hmi Hmi G G G F#mi","Hmi Hmi G F#mi/G/F#mi/G"]}]}
+];
+
+let S=[];
+let curN=1;
+let editSecs=[];
+
+function loadSongs(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){S=JSON.parse(raw);}
+    else{S=JSON.parse(JSON.stringify(DEFAULT_SONGS));saveSongs();}
+  }catch(e){S=JSON.parse(JSON.stringify(DEFAULT_SONGS));saveSongs();}
+  S.sort((a,b)=>a.n-b.n);
+}
+
+function saveSongs(){
+  localStorage.setItem(STORE_KEY,JSON.stringify(S));
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function render(s){
+  document.getElementById('snum').textContent=s.n;
+  document.getElementById('stit').textContent=s.t;
+  document.getElementById('sart').textContent=s.a;
+  document.getElementById('sly').innerHTML=s.sec.map((sec,i)=>(i>0?'<div class="sdiv"></div>':'')+`<div class="secb"><div class="slb">${sec.l}</div>${sec.ly.map(l=>`<div class="ll">${l}</div>`).join('')}</div>`).join('');
+  document.getElementById('sch').innerHTML=s.ch.map(c=>`<div class="cc"><div class="cl">${c.l}</div>${c.r.map(r=>`<div class="cr">${r}</div>`).join('')}</div>`).join('');
+}
+
+function show(num){
+  const s=S.find(x=>x.n===num);
+  if(!s)return;
+  curN=num;render(s);
+  closeSearch();closeEdit();closeData();
+}
+
+function openSearch(){
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('msi').value='';
+  renderList('');
+  setTimeout(()=>document.getElementById('msi').focus(),50);
+}
+function closeSearch(){document.getElementById('modal').classList.remove('open');}
+
+function renderList(q){
+  const v=q.toLowerCase().trim();
+  const fil=v?S.filter(s=>s.t.toLowerCase().includes(v)||s.a.toLowerCase().includes(v)):[...S];
+  document.getElementById('mrc').textContent=fil.length+' písní';
+  document.getElementById('mlist').innerHTML=fil.map(s=>`<div class="mi" onclick="show(${s.n})"><span class="mn2">${s.n}</span><div><div class="mt">${s.t}</div><div class="ma">${s.a}</div></div></div>`).join('');
+}
+document.getElementById('msi').addEventListener('input',function(){renderList(this.value);});
+
+function secHTML(sec,i){
+  return `<div class="esec"><div class="esec-head"><input type="text" value="${sec.l}" placeholder="Název sekce"><button class="edel" onclick="delSec(${i})">×</button></div><div class="esec-cols"><div><label>Text (každý řádek zvlášť)</label><textarea rows="5">${sec.ly.join('\n')}</textarea></div><div><label>Akordy (každý řádek zvlášť)</label><textarea rows="5">${sec.cr||''}</textarea></div></div></div>`;
+}
+
+function openEdit(){
+  const s=S.find(x=>x.n===curN);
+  document.getElementById('etit').textContent=s?'Upravit píseň':'Nová píseň';
+  document.getElementById('enum').value=s?s.n:'';
+  document.getElementById('ename').value=s?s.t:'';
+  document.getElementById('eartist').value=s?s.a:'';
+  editSecs=s?s.sec.map((sec,i)=>({l:sec.l,ly:sec.ly,cr:s.ch[i]?s.ch[i].r.join('\n'):''})):[{l:'Sloka',ly:[],cr:''}];
+  renderEditSecs();
+  document.getElementById('medit').classList.add('open');
+}
+function closeEdit(){document.getElementById('medit').classList.remove('open');}
+function renderEditSecs(){document.getElementById('esecs').innerHTML=editSecs.map((sec,i)=>secHTML(sec,i)).join('');}
+function addSec(){editSecs.push({l:'Sekce',ly:[],cr:''});renderEditSecs();}
+function delSec(i){editSecs.splice(i,1);renderEditSecs();}
+
+function saveSong(){
+  const num=parseInt(document.getElementById('enum').value);
+  const name=document.getElementById('ename').value.trim();
+  const artist=document.getElementById('eartist').value.trim();
+  if(!num||!name||!artist){alert('Vyplň číslo, název a interpreta.');return;}
+  const secs=[],chs=[];
+  document.querySelectorAll('.esec').forEach(el=>{
+    const lbl=el.querySelector('.esec-head input').value.trim()||'Sekce';
+    const tas=el.querySelectorAll('textarea');
+    const ly=tas[0].value.split('\n').map(l=>l.trim()).filter(Boolean);
+    const r=tas[1].value.split('\n').map(l=>l.trim()).filter(Boolean);
+    secs.push({l:lbl,ly});chs.push({l:lbl,r});
+  });
+  S=S.filter(x=>x.n!==num);
+  S.push({n:num,t:name,a:artist,sec:secs,ch:chs});
+  S.sort((a,b)=>a.n-b.n);
+  saveSongs();
+  show(num);
+  toast('Píseň uložena ✓');
+}
+
+function deleteSong(){
+  if(!confirm('Opravdu smazat?'))return;
+  S=S.filter(x=>x.n!==curN);
+  saveSongs();
+  toast('Píseň smazána');
+  if(S.length)show(S[0].n);
+  else closeEdit();
+}
+
+function openData(){
+  renderBackupList();
+  document.getElementById('export-info').textContent=S.length+' písní v databázi';
+  document.getElementById('mdata').classList.add('open');
+}
+function closeData(){document.getElementById('mdata').classList.remove('open');}
+
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='zpevnik_'+datestamp()+'.json';
+  a.click();
+  toast('Export stažen ✓');
+}
+
+function exportTXT(){
+  let out='';
+  S.forEach(s=>{
+    out+=`${s.n}. ${s.t} – ${s.a}\n${'='.repeat(50)}\n`;
+    s.sec.forEach((sec,i)=>{
+      out+=`\n[${sec.l}]\n`;
+      sec.ly.forEach(l=>out+=l+'\n');
+      if(s.ch[i]&&s.ch[i].r.length){
+        out+=`  Akordy: ${s.ch[i].r.join(' | ')}\n`;
+      }
+    });
+    out+='\n\n';
+  });
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='zpevnik_'+datestamp()+'.txt';
+  a.click();
+  toast('TXT export stažen ✓');
+}
+
+function importJSON(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!Array.isArray(data))throw new Error();
+      let added=0,updated=0;
+      data.forEach(s=>{
+        if(!s.n||!s.t||!s.a)return;
+        const exists=S.find(x=>x.n===s.n);
+        S=S.filter(x=>x.n!==s.n);
+        S.push(s);
+        if(exists)updated++;else added++;
+      });
+      S.sort((a,b)=>a.n-b.n);
+      saveSongs();
+      show(S[0].n);
+      renderBackupList();
+      document.getElementById('export-info').textContent=S.length+' písní v databázi';
+      toast(`Import: +${added} nových, ${updated} aktualizováno ✓`);
+    }catch(err){alert('Chyba při čtení souboru. Musí být platný JSON ze zpěvníku.');}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function createBackup(){
+  try{
+    const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
+    backups.unshift({date:new Date().toISOString(),count:S.length,data:JSON.parse(JSON.stringify(S))});
+    const keep=backups.slice(0,10);
+    localStorage.setItem(BACKUP_KEY,JSON.stringify(keep));
+    renderBackupList();
+    toast('Záloha vytvořena ✓');
+  }catch(e){alert('Záloha se nepodařila (nedostatek místa v prohlížeči?)');}
+}
+
+function renderBackupList(){
+  try{
+    const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
+    const el=document.getElementById('backup-list');
+    if(!backups.length){el.innerHTML='<div class="dinfo">Žádné zálohy.</div>';return;}
+    el.innerHTML=backups.map((b,i)=>`<div class="bk-item"><span class="bk-date">${formatDate(b.date)}</span><span class="bk-count">${b.count} písní</span><button class="bk-btn" onclick="restoreBackup(${i})">Obnovit</button><button class="bk-btn" onclick="downloadBackup(${i})">↓</button></div>`).join('');
+  }catch(e){}
+}
+
+function restoreBackup(i){
+  if(!confirm('Obnovit tuto zálohu? Aktuální data budou nahrazena.'))return;
+  try{
+    const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
+    S=JSON.parse(JSON.stringify(backups[i].data));
+    S.sort((a,b)=>a.n-b.n);
+    saveSongs();
+    show(S[0].n);
+    toast('Záloha obnovena ✓');
+  }catch(e){alert('Obnovení se nepodařilo.');}
+}
+
+function downloadBackup(i){
+  try{
+    const backups=JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
+    const b=backups[i];
+    const blob=new Blob([JSON.stringify(b.data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='zaloha_'+b.date.slice(0,10)+'.json';
+    a.click();
+    toast('Záloha stažena ✓');
+  }catch(e){}
+}
+
+function resetToDefault(){
+  if(!confirm('Opravdu obnovit tovární data? Všechny vaše změny budou smazány.'))return;
+  S=JSON.parse(JSON.stringify(DEFAULT_SONGS));
+  saveSongs();
+  show(S[0].n);
+  toast('Obnoveno na výchozí ✓');
+}
+
+function datestamp(){return new Date().toISOString().slice(0,10);}
+function formatDate(iso){
+  const d=new Date(iso);
+  return d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+}
+
+loadSongs();
+show(S[0]?S[0].n:1);
+</script>
+</body></html>
